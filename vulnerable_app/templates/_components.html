@@ -1,0 +1,208 @@
+{# _components.html - shared Jinja macros for the VisioSpark portal. Import with:
+   {% import "_components.html" as ui %}  #}
+
+{# Portrait palette per account: background gradient, skin, hair colour, hair style. #}
+{% set PEOPLE = {
+  "alisha": {"a": "#6366f1", "b": "#8b5cf6", "skin": "#f1c7a5", "hair": "#2b1d16", "style": "bob"},
+  "admin":  {"a": "#6366f1", "b": "#8b5cf6", "skin": "#f1c7a5", "hair": "#2b1d16", "style": "bob"},
+  "bisma":  {"a": "#0ea5e9", "b": "#14b8a6", "skin": "#d9a27e", "hair": "#1c1410", "style": "bun"},
+  "alice":  {"a": "#f43f5e", "b": "#f97316", "skin": "#f5d0b5", "hair": "#6b3a1f", "style": "long"},
+  "bob":    {"a": "#10b981", "b": "#65a30d", "skin": "#c98e6b", "hair": "#241a14", "style": "short"},
+} %}
+{% set SPARE = [
+  {"a": "#3b82f6", "b": "#6366f1", "skin": "#eac0a0", "hair": "#3a2a20", "style": "short"},
+  {"a": "#d946ef", "b": "#f43f5e", "skin": "#d9a27e", "hair": "#1c1410", "style": "long"},
+  {"a": "#f59e0b", "b": "#ef4444", "skin": "#f1c7a5", "hair": "#5a3825", "style": "bob"},
+  {"a": "#14b8a6", "b": "#22c55e", "skin": "#c98e6b", "hair": "#241a14", "style": "bun"},
+] %}
+
+{# icon: small inline SVG, decorative only (screen readers skip it) #}
+{% macro icon(name, size=18) -%}
+{%- set paths = {
+  "shield": "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z",
+  "user": "M12 12a4 4 0 100-8 4 4 0 000 8zm-7 9a7 7 0 0114 0",
+  "users": "M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 6.5M18 14a6 6 0 013.5 6",
+  "search": "M11 18a7 7 0 100-14 7 7 0 000 14zm9 3l-4.5-4.5",
+  "lock": "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3",
+  "clock": "M12 21a9 9 0 100-18 9 9 0 000 18zm0-13v5l3 2",
+  "mail": "M3 6h18v12H3zM3 7l9 6 9-6",
+  "arrow": "M5 12h14m-5-5l5 5-5 5",
+  "grid": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  "alert": "M12 4l9 16H3l9-16zm0 6v4m0 3v.01",
+  "logout": "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",
+  "login": "M9 4H5v16h4M14 8l4 4-4 4M18 12H8",
+  "building": "M4 21V5l8-2v18M12 21V8l8 3v10M3 21h18M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2",
+  "idcard": "M3 6h18v12H3zM7 14a2 2 0 100-4 2 2 0 000 4zM5 16c.5-1.2 1.6-2 2-2s1.5.8 2 2M13 10h5M13 14h4",
+  "at": "M16 12a4 4 0 11-8 0 4 4 0 018 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-3.5 7.1",
+  "check": "M5 12.5l4.5 4.5L19 7.5",
+  "info": "M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v6M12 7.5v.01",
+  "menu": "M4 6h16M4 12h16M4 18h16",
+  "list": "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",
+} -%}
+<svg class="icon" viewBox="0 0 24 24" width="{{ size }}" height="{{ size }}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ paths.get(name, '') }}"/></svg>
+{%- endmacro %}
+
+{# logo: geometric shield with a four-point spark inside #}
+{% macro logo(size=32) -%}
+<svg class="logo-mark" viewBox="0 0 40 40" width="{{ size }}" height="{{ size }}" aria-hidden="true">
+  <path d="M20 3l14 5.2v10.3c0 9-6 16.2-14 18.5-8-2.3-14-9.5-14-18.5V8.2L20 3z" fill="#4f46e5"/>
+  <path d="M20 3l14 5.2v10.3c0 9-6 16.2-14 18.5z" fill="#4338ca"/>
+  <path d="M20 10.5l2.3 6.2 6.2 2.3-6.2 2.3L20 27.5l-2.3-6.2-6.2-2.3 6.2-2.3z" fill="#fff"/>
+  <circle cx="27.5" cy="11.5" r="1.6" fill="#a5b4fc"/>
+</svg>
+{%- endmacro %}
+
+{# avatar: illustrated portrait (hair, face, neck, shirt) on the person's own gradient.
+   Very small sizes show initials so they stay readable. #}
+{% macro avatar(username, size=56, name="") -%}
+{%- set p = PEOPLE.get(username, SPARE[(username or "")|length % 4]) -%}
+{%- set parts = (name or username or "?").split() -%}
+<span class="avatar" style="--a:{{ p.a }};--b:{{ p.b }};width:{{ size }}px;height:{{ size }}px" aria-hidden="true">
+  {%- if size <= 28 -%}
+    <span class="avatar-initials" style="font-size:{{ (size * 0.4)|round|int }}px">{{ (parts[0][0] ~ (parts[-1][0] if parts|length > 1 else parts[0][1:2])) | upper }}</span>
+  {%- else -%}
+    <svg viewBox="0 0 64 64" width="{{ size }}" height="{{ size }}">
+      {# hair behind the head #}
+      {%- if p.style == "long" %}<path d="M18 28c0-10 6.3-16 14-16s14 6 14 16v20c-3.5 2-7.5 2.5-10 1.5V30H28v19.5c-2.5 1-6.5.5-10-1.5z" fill="{{ p.hair }}"/>
+      {%- elif p.style == "bob" %}<path d="M19.5 28c0-9.5 5.8-15 12.5-15s12.5 5.5 12.5 15v9c-2.2 1.3-4.8 1.4-6.5.5V30h-12v7.5c-1.7.9-4.3.8-6.5-.5z" fill="{{ p.hair }}"/>
+      {%- elif p.style == "bun" %}<circle cx="32" cy="11.5" r="6" fill="{{ p.hair }}"/>{% endif %}
+      {# shirt and neck #}
+      <path d="M9 64c1.6-12.5 10.5-19 23-19s21.4 6.5 23 19z" fill="#fff" fill-opacity=".95"/>
+      <path d="M27.5 38h9v8.5c-1.4 2.2-3 3.3-4.5 3.3s-3.1-1.1-4.5-3.3z" fill="{{ p.skin }}"/>
+      <path d="M25 45.5l7 7.5 7-7.5" fill="none" stroke="{{ p.b }}" stroke-width="2.2" stroke-linejoin="round"/>
+      {# face #}
+      <ellipse cx="32" cy="28" rx="10.5" ry="12" fill="{{ p.skin }}"/>
+      <circle cx="28.2" cy="29" r="1.15" fill="#2b2118"/>
+      <circle cx="35.8" cy="29" r="1.15" fill="#2b2118"/>
+      <path d="M29 34c1.8 1.4 4.2 1.4 6 0" fill="none" stroke="#9a5a44" stroke-width="1.3" stroke-linecap="round"/>
+      {# hair in front #}
+      {%- if p.style == "short" %}<path d="M21.3 26.5c-.6-8.6 4.6-13.5 10.7-13.5 6.6 0 11.4 4.6 10.7 13.2-2.2-4.3-6.2-6.6-11-6.6-4.5 0-8.4 2.4-10.4 6.9z" fill="{{ p.hair }}"/>
+      {%- elif p.style == "bun" %}<path d="M21.5 27c-.4-8.4 4.6-12.8 10.5-12.8S42.9 18.6 42.5 27c-1.8-4.6-5.6-7.6-10.5-7.6S23.3 22.4 21.5 27z" fill="{{ p.hair }}"/>
+      {%- else %}<path d="M21.2 28c-.5-9.4 4.8-14.6 10.8-14.6 6.2 0 11.4 5 10.8 14.4-3.5-1.6-7-4.6-8.6-8.2-2.4 3.8-7.4 7-13 8.4z" fill="{{ p.hair }}"/>{% endif %}
+    </svg>
+  {%- endif -%}
+</span>
+{%- endmacro %}
+
+{# avatar_live: the same portrait inside a slowly turning gradient ring with a pulsing
+   "online" dot. Motion stops for visitors who ask for reduced motion. #}
+{% macro avatar_live(username, size=80, name="") -%}
+{%- set p = PEOPLE.get(username, SPARE[(username or "")|length % 4]) -%}
+<span class="live" style="--a:{{ p.a }};--b:{{ p.b }}">
+  {{ avatar(username, size, name) }}
+  <span class="live-dot" title="Active account"></span>
+</span>
+{%- endmacro %}
+
+{# person_card: one employee for the admin console, with contact details #}
+{% macro person_card(u) -%}
+{%- set p = PEOPLE.get(u.username, SPARE[(u.username or "")|length % 4]) -%}
+<article class="person" style="--a:{{ p.a }};--b:{{ p.b }}">
+  <div class="person-band"></div>
+  <div class="person-head">
+    {{ avatar_live(u.username, 80, u.display_name) }}
+    <h3>{{ u.display_name }}</h3>
+    <p>{{ "Administrator" if u.role == "admin" else "Staff member" }}</p>
+    {{ role_badge(u.role) }}
+  </div>
+  <dl class="person-rows">
+    <div><dt>{{ icon("mail", 15) }}<span class="sr">Email</span></dt><dd><a href="mailto:{{ u.email }}">{{ u.email }}</a></dd></div>
+    <div><dt>{{ icon("idcard", 15) }}<span class="sr">Employee no.</span></dt><dd class="num">{{ emp_no(u.id) }}</dd></div>
+    <div><dt>{{ icon("at", 15) }}<span class="sr">Username</span></dt><dd>{{ u.username }}</dd></div>
+    <div><dt>{{ icon("building", 15) }}<span class="sr">Department</span></dt><dd>{{ department(u.role) }}</dd></div>
+  </dl>
+  <div class="person-actions">
+    <a class="btn btn-secondary" href="mailto:{{ u.email }}" aria-label="Email {{ u.display_name }}">{{ icon("mail", 16) }}Email</a>
+    <a class="btn btn-primary" href="{{ url_for('profile', profile_id=u.id) }}" aria-label="View {{ u.display_name }}'s card">{{ icon("idcard", 16) }}View Card</a>
+  </div>
+</article>
+{%- endmacro %}
+
+{# card: white surface with an optional title #}
+{% macro card(title, extra="") -%}
+<section class="card {{ extra }}">
+  {% if title %}<h2 class="card-title">{{ title }}</h2>{% endif %}
+  {{ caller() }}
+</section>
+{%- endmacro %}
+
+{# alert: kind is "error", "info" or "success" #}
+{% macro alert(kind, msg) -%}
+<div class="alert alert-{{ kind }}" role="{{ 'alert' if kind == 'error' else 'status' }}"><span>{{ msg }}</span>{{ icon({"error": "alert", "success": "check"}.get(kind, "info")) }}</div>
+{%- endmacro %}
+
+{# field: one labelled input #}
+{% macro field(name, label, type="text", value="", autocomplete="off", placeholder="") -%}
+<div class="field">
+  <label for="{{ name }}">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}" autocomplete="{{ autocomplete }}"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if type != "password" %} spellcheck="false"{% endif %}>
+</div>
+{%- endmacro %}
+
+{# button: kind is "primary" or "secondary" #}
+{% macro button(label, kind="primary", extra="", icon_name="") -%}
+<button class="btn btn-{{ kind }} {{ extra }}" type="submit">{% if icon_name %}{{ icon(icon_name) }}{% endif %}<span>{{ label }}</span></button>
+{%- endmacro %}
+
+{# badge / role pill #}
+{% macro badge(text, kind="") -%}
+<span class="badge {{ 'badge-' ~ kind if kind else '' }}">{{ text }}</span>
+{%- endmacro %}
+{% macro role_badge(role) -%}
+<span class="badge badge-{{ 'admin' if role == 'admin' else 'user' }}">{{ icon("shield" if role == "admin" else "user", 12) }}{{ role|capitalize }}</span>
+{%- endmacro %}
+
+{# department and employee number are derived for display: role -> department, id -> number #}
+{% macro department(role) -%}{{ "Administration" if role == "admin" else "Staff" }}{%- endmacro %}
+{% macro emp_no(id) -%}VS-{{ "%04d"|format(id) }}{%- endmacro %}
+
+{# stat_tile: one number with a label and icon. With href it becomes a link that lifts on hover;
+   active marks the filter that is currently applied. #}
+{% macro stat_tile(label, value, icon_name="grid", tone="indigo", href="", active=false, hint="") -%}
+{%- if href -%}
+<a class="stat stat-{{ tone }} stat-link{% if active %} is-active{% endif %}" href="{{ href }}"{% if active %} aria-current="true"{% endif %}>
+  <span class="stat-icon">{{ icon(icon_name, 20) }}</span>
+  <div><div class="stat-value">{{ value }}</div><div class="stat-label">{{ label }}</div>{% if hint %}<div class="stat-hint">{{ hint }}</div>{% endif %}</div>
+  <span class="stat-go">{{ icon("arrow", 16) }}</span>
+</a>
+{%- else -%}
+<div class="stat stat-{{ tone }}">
+  <span class="stat-icon">{{ icon(icon_name, 20) }}</span>
+  <div><div class="stat-value">{{ value }}</div><div class="stat-label">{{ label }}</div></div>
+</div>
+{%- endif -%}
+{%- endmacro %}
+
+{# meta_tile: a label/value pair for dashboard metadata #}
+{% macro meta_tile(label, value, icon_name) -%}
+<div class="meta-tile">
+  <span class="meta-icon">{{ icon(icon_name, 18) }}</span>
+  <div><div class="meta-label">{{ label }}</div><div class="meta-value">{{ value }}</div></div>
+</div>
+{%- endmacro %}
+
+{# nav_item: one sidebar link #}
+{% macro nav_item(label, href, icon_name, active=false) -%}
+<a class="side-link{% if active %} is-active{% endif %}" href="{{ href }}"{% if active %} aria-current="page"{% endif %}>{{ icon(icon_name, 18) }}<span>{{ label }}</span></a>
+{%- endmacro %}
+
+{# empty_state: shown when a list has nothing in it #}
+{% macro empty_state(title, text, icon_name="search") -%}
+<div class="empty" role="status">
+  <span class="empty-icon">{{ icon(icon_name, 24) }}</span>
+  <h3>{{ title }}</h3>
+  <p>{{ text }}</p>
+</div>
+{%- endmacro %}
+
+{# table: headers is a list of titles, rows is a list of lists #}
+{% macro table(headers, rows) -%}
+<div class="table-wrap">
+<table>
+  <thead><tr>{% for h in headers %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>
+    {% for row in rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{%- endmacro %}

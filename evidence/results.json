@@ -1,0 +1,176 @@
+[
+  {
+    "id": "V1",
+    "name": "SQL injection (login)",
+    "route": "/login",
+    "method": "POST",
+    "timestamp": "2026-11-28 13:38:16",
+    "inputs": {
+      "username": "alisha' --",
+      "password": "******"
+    },
+    "expected_secure": "Injected username is treated as data; login fails without the real password",
+    "observed": "injected username logged in without the password",
+    "status": "VULNERABLE",
+    "evidence": "HTTP 200: ... class=\"sec-badge\"><code class=\"marker\">LOGGED_IN_AS: alisha ROLE: admin</code><svg class=\"i...",
+    "build": "VULNERABLE",
+    "request_count": 5
+  },
+  {
+    "id": "V2",
+    "name": "Authentication bypass (quick login)",
+    "route": "/quick-login",
+    "method": "POST",
+    "timestamp": "2026-11-28 13:38:16",
+    "inputs": {
+      "username": "alice",
+      "password": "******"
+    },
+    "expected_secure": "Quick login rejects an empty or wrong password",
+    "observed": "logged in as alice without the correct password",
+    "status": "VULNERABLE",
+    "evidence": "HTTP 200: ... class=\"sec-badge\"><code class=\"marker\">LOGGED_IN_AS: alice ROLE: user</code><svg class=\"icon\" view...",
+    "build": "VULNERABLE",
+    "request_count": 4
+  },
+  {
+    "id": "V3",
+    "name": "Privilege escalation (role in URL)",
+    "route": "/admin?role=admin",
+    "method": "GET",
+    "timestamp": "2026-11-28 13:38:16",
+    "inputs": {
+      "username": "alice",
+      "password": "******"
+    },
+    "expected_secure": "A normal user gets ACCESS_DENIED on /admin, with or without ?role=admin",
+    "observed": "normal user opened the admin panel by adding ?role=admin",
+    "status": "VULNERABLE",
+    "evidence": "HTTP 200: ... class=\"sec-badge\"><code class=\"marker\">ADMIN_PANEL_MARKER_7731</code><svg class=\"icon\" viewBox=\"0 0 24...",
+    "build": "VULNERABLE",
+    "request_count": 5
+  },
+  {
+    "id": "V4",
+    "name": "IDOR (other user's profile)",
+    "route": "/profile/3",
+    "method": "GET",
+    "timestamp": "2026-11-28 13:38:16",
+    "inputs": {
+      "username": "alice",
+      "password": "******",
+      "own_id": "2",
+      "other_id": "3",
+      "other_username": "bob"
+    },
+    "expected_secure": "alice can view /profile/2 (her own) but gets ACCESS_DENIED on /profile/3",
+    "observed": "alice read bob's profile",
+    "status": "VULNERABLE",
+    "evidence": "HTTP 200: ... class=\"sec-badge\"><code class=\"marker\">PROFILE_MARKER_bob</code><svg class=\"icon\" viewBox=\"0 0 24...",
+    "build": "VULNERABLE",
+    "request_count": 5
+  },
+  {
+    "id": "V5",
+    "name": "Reflected XSS (search)",
+    "route": "/search?q=",
+    "method": "GET",
+    "timestamp": "2026-11-28 13:38:16",
+    "inputs": {
+      "q": "<b id=\"xssmark\">XSS_MARKER_42</b>"
+    },
+    "expected_secure": "The search term is HTML-escaped and shown as plain text",
+    "observed": "reflected unescaped - confirm execution manually in browser",
+    "status": "VULNERABLE",
+    "evidence": "HTTP 200: ...> </div> <p>Results for: <b id=\"xssmark\">XSS_MARKER_42</b></p> <section class=\"card \"> ...",
+    "build": "VULNERABLE",
+    "request_count": 2
+  },
+  {
+    "id": "V1",
+    "name": "SQL injection (login)",
+    "route": "/login",
+    "method": "POST",
+    "timestamp": "2026-11-28 13:38:32",
+    "inputs": {
+      "username": "alisha' --",
+      "password": "******"
+    },
+    "expected_secure": "Injected username is treated as data; login fails without the real password",
+    "observed": "injected login rejected; dashboard not reachable",
+    "status": "NOT VULNERABLE",
+    "evidence": "HTTP 200: ...=\"alert alert-error\" role=\"alert\"><span>Invalid username or password.</span><svg class=...",
+    "build": "FIXED",
+    "request_count": 5
+  },
+  {
+    "id": "V2",
+    "name": "Authentication bypass (quick login)",
+    "route": "/quick-login",
+    "method": "POST",
+    "timestamp": "2026-11-28 13:38:32",
+    "inputs": {
+      "username": "alice",
+      "password": "******"
+    },
+    "expected_secure": "Quick login rejects an empty or wrong password",
+    "observed": "quick login rejected the wrong password",
+    "status": "NOT VULNERABLE",
+    "evidence": "HTTP 200: ...t-error\" role=\"alert\"><span>Quick login failed.</span><svg class=\"icon\" viewBox=\"0 0 2...",
+    "build": "FIXED",
+    "request_count": 4
+  },
+  {
+    "id": "V3",
+    "name": "Privilege escalation (role in URL)",
+    "route": "/admin?role=admin",
+    "method": "GET",
+    "timestamp": "2026-11-28 13:38:33",
+    "inputs": {
+      "username": "alice",
+      "password": "******"
+    },
+    "expected_secure": "A normal user gets ACCESS_DENIED on /admin, with or without ?role=admin",
+    "observed": "?role=admin ignored; still ACCESS_DENIED",
+    "status": "NOT VULNERABLE",
+    "evidence": "HTTP 403: ...=\"alert alert-error\" role=\"alert\"><span>ACCESS_DENIED</span><svg class=\"icon\" viewBox=\"0 0 24...",
+    "build": "FIXED",
+    "request_count": 5
+  },
+  {
+    "id": "V4",
+    "name": "IDOR (other user's profile)",
+    "route": "/profile/3",
+    "method": "GET",
+    "timestamp": "2026-11-28 13:38:33",
+    "inputs": {
+      "username": "alice",
+      "password": "******",
+      "own_id": "2",
+      "other_id": "3",
+      "other_username": "bob"
+    },
+    "expected_secure": "alice can view /profile/2 (her own) but gets ACCESS_DENIED on /profile/3",
+    "observed": "other profile blocked with ACCESS_DENIED",
+    "status": "NOT VULNERABLE",
+    "evidence": "HTTP 403: ...=\"alert alert-error\" role=\"alert\"><span>ACCESS_DENIED</span><svg class=\"icon\" viewBox=\"0 0 24...",
+    "build": "FIXED",
+    "request_count": 5
+  },
+  {
+    "id": "V5",
+    "name": "Reflected XSS (search)",
+    "route": "/search?q=",
+    "method": "GET",
+    "timestamp": "2026-11-28 13:38:33",
+    "inputs": {
+      "q": "<b id=\"xssmark\">XSS_MARKER_42</b>"
+    },
+    "expected_secure": "The search term is HTML-escaped and shown as plain text",
+    "observed": "payload reflected HTML-escaped (&lt;b ...)",
+    "status": "NOT VULNERABLE",
+    "evidence": "HTTP 200: ...ut id=\"q\" name=\"q\" type=\"search\" value=\"&lt;b id=&#34;xssmark&#34;&gt;XSS_MARKER_42&l...",
+    "build": "FIXED",
+    "request_count": 2
+  }
+]

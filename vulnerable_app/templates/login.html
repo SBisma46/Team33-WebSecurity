@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="auth-card">
+    <div class="auth-logo">{{ ui.logo(40) }} VisioSpark Portal</div>
+    <h1>Sign in to your workspace</h1>
+    <p class="lead">Use your employee username and password.</p>
+    {% if user %}{{ ui.alert("info", "You are already signed in as " ~ user.username ~ ".") }}{% endif %}
+    {% if error %}{{ ui.alert("error", error) }}{% endif %}
+    <form method="post" action="{{ url_for('login') }}">
+      {{ ui.field("username", "Username", autocomplete="username", placeholder="e.g. alice…") }}
+      {{ ui.field("password", "Password", type="password", autocomplete="current-password") }}
+      {{ ui.button("Log In", extra="btn-block", icon_name="login") }}
+    </form>
+    <p class="small muted" style="text-align:center;margin:16px 0 0">Signed in recently? Use <a href="{{ url_for('quick_login') }}">quick login</a>.</p>
+    <div class="callout">{{ ui.icon("info") }}<div><strong>Lab environment.</strong> This portal runs on your machine with fictional accounts only.
+      <details class="demo">
+        <summary>Show demo accounts</summary>
+        {{ ui.table(["Username", "Password", "Role"], [
+          ["alisha", "alisha123", "admin"], ["bisma", "bisma123", "admin"],
+          ["alice", "alice123", "user"], ["bob", "bob123", "user"]]) }}
+      </details>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

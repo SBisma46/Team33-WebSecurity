@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+  {% if allowed %}
+    {% if profile.id != user.id %}{{ ui.alert("info", "You are viewing " ~ profile.display_name ~ "'s employee card.") }}{% endif %}
+    <article class="id-card" aria-labelledby="emp-name">
+      <div class="id-side">
+        <div class="id-brand">{{ ui.logo(24) }} VisioSpark <span>Employee ID</span></div>
+        {{ ui.avatar(profile.username, 120, profile.display_name) }}
+        <div>
+          <h1 id="emp-name">{{ profile.display_name }}</h1>
+          <p class="title">{{ "Administrator" if profile.role == "admin" else "Staff member" }}</p>
+        </div>
+        <span class="id-no">{{ ui.emp_no(profile.id) }}</span>
+      </div>
+      <div class="id-body">
+        <dl class="id-fields">
+          <div><dt>Email</dt><dd>{{ ui.icon("mail", 16) }}<a href="mailto:{{ profile.email }}">{{ profile.email }}</a></dd></div>
+          <div><dt>Department</dt><dd>{{ ui.icon("building", 16) }}{{ ui.department(profile.role) }}</dd></div>
+          <div><dt>Employee no.</dt><dd class="num">{{ ui.icon("idcard", 16) }}{{ ui.emp_no(profile.id) }}</dd></div>
+          <div><dt>Username</dt><dd>{{ ui.icon("at", 16) }}{{ profile.username }}</dd></div>
+          <div><dt>Role</dt><dd>{{ ui.role_badge(profile.role) }}</dd></div>
+          <div><dt>Status</dt><dd><span class="status-dot" aria-hidden="true"></span>Active</dd></div>
+        </dl>
+        <div class="id-foot">
+          {# Test marker read by the pentest tool. Keep this exact text in one element. #}
+          <div class="sec-badge"><code class="marker">PROFILE_MARKER_{{ profile.username }}</code>{{ ui.icon("lock", 16) }}</div>
+          <a class="link-btn" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+        </div>
+      </div>
+    </article>
+  {% else %}
+    {% call ui.card("", "center-card") %}
+      <span class="denied-icon">{{ ui.icon("lock", 24) }}</span>
+      <h2>Private employee card</h2>
+      {{ ui.alert("error", "ACCESS_DENIED") }}
+      <p>You can only open your own employee card.</p>
+      <a class="btn btn-primary" href="{{ url_for('profile', profile_id=user.id) }}">Open My ID Card</a>
+    {% endcall %}
+  {% endif %}
+{% endblock %}

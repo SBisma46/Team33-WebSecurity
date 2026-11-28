@@ -1,0 +1,14 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Databases are recreated by seed.py (run it after cloning)
+*.db
+
+# Live results of the testing tool; exported copies live in evidence/
+pentest_tool/results.json
+
+# Local editor / tool settings
+.vscode/
+.claude/settings.local.json
+.env

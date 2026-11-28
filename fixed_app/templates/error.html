@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+  {% call ui.card("", "center-card") %}
+    <span class="empty-icon">{{ ui.icon("alert", 24) }}</span>
+    <h2>Error {{ code }}</h2>
+    <p>{{ message }} Check the address, or go back and try again.</p>
+    {% if user %}
+      <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    {% else %}
+      <a class="btn btn-primary" href="{{ url_for('login') }}">Back to Login</a>
+    {% endif %}
+  {% endcall %}
+{% endblock %}

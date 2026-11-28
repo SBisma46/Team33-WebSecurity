@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Admin console{% endblock %}
+{% block content %}
+  {% if allowed %}
+    {% set admins = users|selectattr("role", "equalto", "admin")|list %}
+    {% set staff = users|rejectattr("role", "equalto", "admin")|list %}
+    {% set pct_admin = ((admins|length * 100) / (users|length or 1))|round|int %}
+    {# ?group= only changes which cards are shown below; it is never used for access decisions. #}
+    {% set group = request.args.get("group", "all") %}
+    {% set group = group if group in ("all", "admin", "user") else "all" %}
+
+    <section class="banner" aria-labelledby="admin-title">
+      {% if me %}{{ ui.avatar_live(me.username, 56, me.display_name) }}{% else %}<span class="b-icon">{{ ui.icon("shield", 24) }}</span>{% endif %}
+      <div>
+        <h1 id="admin-title">Admin console</h1>
+        <p>Signed in as {{ me.display_name if me else user.username }}. Every employee, role and contact in one place.</p>
+      </div>
+      {# Test marker read by the pentest tool. Keep this exact text in one element. #}
+      <div class="sec-badge"><code class="marker">ADMIN_PANEL_MARKER_7731</code>{{ ui.icon("lock", 16) }}</div>
+    </section>
+
+    {# Overview: every tile is a link #}
+    <div class="section-title" id="overview"><h2>Overview</h2><p>Select a tile to filter the people below.</p></div>
+    <div class="grid grid-4">
+      {{ ui.stat_tile("Total employees", users|length, "users", href=url_for('admin', group='all') ~ '#people', active=(group == "all"), hint="Show everyone") }}
+      {{ ui.stat_tile("Admins", admins|length, "shield", "rose", href=url_for('admin', group='admin') ~ '#people', active=(group == "admin"), hint="Show admins") }}
+      {{ ui.stat_tile("Staff", staff|length, "user", "teal", href=url_for('admin', group='user') ~ '#people', active=(group == "user"), hint="Show staff") }}
+      {{ ui.stat_tile("Contacts on file", users|selectattr("email")|list|length, "mail", href=url_for('admin', group=group) ~ '#directory', hint="Open contact list") }}
+    </div>
+    <section class="card" style="margin-top:16px" aria-labelledby="roles-title">
+      <h2 class="card-title" id="roles-title" style="margin-bottom:4px">Role breakdown</h2>
+      <div class="role-bar" role="img" aria-label="{{ admins|length }} admins and {{ staff|length }} staff">
+        <span class="seg-admin" style="width:{{ pct_admin }}%"></span><span class="seg-user" style="width:{{ 100 - pct_admin }}%"></span>
+      </div>
+      <div class="legend">
+        <a href="{{ url_for('admin', group='admin') }}#people"><i style="background:var(--indigo)"></i>Admins: {{ admins|length }} ({{ pct_admin }}%)</a>
+        <a href="{{ url_for('admin', group='user') }}#people"><i style="background:#14b8a6"></i>Staff: {{ staff|length }} ({{ 100 - pct_admin }}%)</a>
+      </div>
+    </section>
+
+    {# People: cards with animated portraits, filtered by ?group= #}
+    <div class="section-title" id="people">
+      <h2>People</h2>
+      <nav class="filters" aria-label="Filter people">
+        <a href="{{ url_for('admin', group='all') }}#people"{% if group == "all" %} aria-current="true"{% endif %}>{{ ui.icon("users", 16) }}All · {{ users|length }}</a>
+        <a href="{{ url_for('admin', group='admin') }}#people"{% if group == "admin" %} aria-current="true"{% endif %}>{{ ui.icon("shield", 16) }}Admins · {{ admins|length }}</a>
+        <a href="{{ url_for('admin', group='user') }}#people"{% if group == "user" %} aria-current="true"{% endif %}>{{ ui.icon("user", 16) }}Staff · {{ staff|length }}</a>
+      </nav>
+    </div>
+    {% for key, label, members, icon_name in [("admin", "Administrators", admins, "shield"), ("user", "Staff", staff, "user")] %}
+      {% if group in ("all", key) %}
+        <div class="group-head">{{ ui.icon(icon_name, 18) }}<h3>{{ label }}</h3>{{ ui.badge(members|length) }}</div>
+        {% if members %}
+          <div class="people">{% for u in members %}{{ ui.person_card(u) }}{% endfor %}</div>
+        {% else %}
+          {% call ui.card("") %}{{ ui.empty_state("No " ~ label|lower, "Nobody has this role yet.", "users") }}{% endcall %}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+
+    {# Directory: the full contact list #}
+    <section class="card dir-card" style="margin-top:32px" id="directory" aria-labelledby="dir-title">
+      <div class="card-head">
+        <h2 id="dir-title">Employee directory &amp; contacts</h2>
+        <span class="badge">{{ users|length }} people</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Employee</th><th scope="col">Employee no.</th><th scope="col">Username</th><th scope="col">Department</th><th scope="col">Role</th><th scope="col">Card</th></tr></thead>
+          <tbody>
+            {% for u in users %}
+              <tr>
+                <td><div class="who">{{ ui.avatar(u.username, 40, u.display_name) }}<div><strong>{{ u.display_name }}</strong><span><a href="mailto:{{ u.email }}">{{ u.email }}</a></span></div></div></td>
+                <td class="num">{{ ui.emp_no(u.id) }}</td>
+                <td>{{ u.username }}</td>
+                <td>{{ ui.department(u.role) }}</td>
+                <td>{{ ui.role_badge(u.role) }}</td>
+                <td><a class="link-btn" href="{{ url_for('profile', profile_id=u.id) }}" aria-label="View {{ u.display_name }}'s card">View</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% else %}
+    {% call ui.card("", "center-card") %}
+      <span class="denied-icon">{{ ui.icon("lock", 24) }}</span>
+      <h2>Admin console</h2>
+      {{ ui.alert("error", "ACCESS_DENIED") }}
+      <p>Only admins can open the admin console. Ask an admin if you need access.</p>
+      <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    {% endcall %}
+  {% endif %}
+{% endblock %}

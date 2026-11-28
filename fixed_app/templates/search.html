@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+  <div class="section-title" style="margin-top:0">
+    <h2 style="font-size:1.5rem">Employee directory search</h2>
+    <p>Find colleagues by name or username.</p>
+  </div>
+
+  <form method="get" action="{{ url_for('search') }}" class="search-bar" role="search">
+    {{ ui.icon("search", 20) }}
+    {{ ui.field("q", "Name contains", type="search", value=q, placeholder="Search by name or username…") }}
+    {{ ui.button("Search") }}
+  </form>
+  <div class="chips">
+    <span class="small muted">Try:</span>
+    {% for s in ["Khan", "Raza", "Admin", "ali"] %}<a class="chip" href="{{ url_for('search', q=s) }}">{{ s }}</a>{% endfor %}
+  </div>
+
+  {% if q %}
+    {# FIX V5: no |safe, so Jinja autoescape turns < > " into &lt; &gt; &#34; and the input shows as text #}
+    <p>Results for: {{ q }}</p>
+    {% if results %}
+      <p class="results-line small">{{ results|length }} {{ "employee" if results|length == 1 else "employees" }} found</p>
+      <div class="result-grid">
+        {% for r in results %}
+          <article class="result">
+            {{ ui.avatar(r.username, 72, r.display_name) }}
+            <h3>{{ r.display_name }}</h3>
+            <span class="handle">@{{ r.username }}</span>
+            <div class="meta">{{ ui.role_badge(r.role) }}<span class="badge badge-user">{{ ui.department(r.role) }}</span></div>
+            {% if user %}<a class="btn btn-secondary" href="{{ url_for('profile', profile_id=r.id) }}">View Card</a>{% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      {% call ui.card("") %}{{ ui.empty_state("No employees found", "Nobody matches that search. Check the spelling or try part of a name.") }}{% endcall %}
+    {% endif %}
+  {% endif %}
+{% endblock %}

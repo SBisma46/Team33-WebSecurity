@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Quick login{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="auth-card">
+    <div class="auth-logo">{{ ui.logo(40) }} VisioSpark Portal</div>
+    <h1>Quick login</h1>
+    <p class="lead">The same account, a shorter form.</p>
+    {% if error %}{{ ui.alert("error", error) }}{% endif %}
+    {{ ui.alert("info", "Quick login for returning users.") }}
+    <form method="post" action="{{ url_for('quick_login') }}">
+      {{ ui.field("username", "Username", autocomplete="username", placeholder="e.g. alice…") }}
+      {{ ui.field("password", "Password", type="password", autocomplete="current-password") }}
+      {{ ui.button("Quick Log In", extra="btn-block", icon_name="clock") }}
+    </form>
+    <div class="callout">{{ ui.icon("lock") }}<div>First time on this device? Use the <a href="{{ url_for('login') }}">main login</a> instead.</div></div>
+  </div>
+</div>
+{% endblock %}

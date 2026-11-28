@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+  {% set name = me.display_name if me else user.username %}
+  <section class="card hero" aria-labelledby="welcome">
+    {{ ui.avatar_live(user.username, 88, name) }}
+    <div class="hero-text">
+      <h1 id="welcome">Welcome back, {{ name }}</h1>
+      <p class="sub">Signed in as <strong>@{{ user.username }}</strong> {{ ui.role_badge(user.role) }}</p>
+      {# Test marker read by the pentest tool. Keep this exact text in one element. #}
+      <div class="sec-badge"><code class="marker">LOGGED_IN_AS: {{ user.username }} ROLE: {{ user.role }}</code>{{ ui.icon("lock", 16) }}</div>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('profile', profile_id=user.id) }}">{{ ui.icon("idcard") }}View My ID Card</a>
+      {% if is_admin %}<a class="btn btn-secondary" href="{{ url_for('admin') }}">{{ ui.icon("users") }}Open Employees</a>{% endif %}
+      <a class="btn btn-secondary" href="{{ url_for('search') }}">{{ ui.icon("search") }}Search Directory</a>
+    </div>
+  </section>
+
+  {% if me %}
+    <div class="section-title"><h2>My profile</h2><a class="link-btn" href="{{ url_for('profile', profile_id=user.id) }}">Open full ID card {{ ui.icon("arrow", 14) }}</a></div>
+    <section class="card profile-panel" aria-label="My profile">
+      {{ ui.avatar(me.username, 64, me.display_name) }}
+      <dl>
+        <div><dt>Name</dt><dd>{{ me.display_name }}</dd></div>
+        <div><dt>Email</dt><dd><a href="mailto:{{ me.email }}">{{ me.email }}</a></dd></div>
+        <div><dt>Username</dt><dd>{{ me.username }}</dd></div>
+        <div><dt>Role</dt><dd>{{ ui.role_badge(me.role) }}</dd></div>
+      </dl>
+    </section>
+  {% endif %}
+
+  <div class="section-title"><h2>Your account</h2><p>Department and employee number come from your role and ID.</p></div>
+  <div class="grid grid-4">
+    {{ ui.meta_tile("Department", ui.department(user.role), "building") }}
+    {{ ui.meta_tile("Status", "Active", "check") }}
+    {{ ui.meta_tile("Employee no.", ui.emp_no(user.id), "idcard") }}
+    {{ ui.meta_tile("Signed in", session.get("login_at", "-") ~ " via " ~ session.get("login_via", "login"), "clock") }}
+  </div>
+
+  <div class="section-title"><h2>Directory</h2><p>Select a number to see the people behind it.</p></div>
+  <div class="grid grid-3">
+    {% if is_admin %}
+      {{ ui.stat_tile("Total employees", stats.total, "users", href=url_for('admin', group='all') ~ '#people', hint="Open people") }}
+      {{ ui.stat_tile("Admins", stats.admins, "shield", "rose", href=url_for('admin', group='admin') ~ '#people', hint="Show admins") }}
+      {{ ui.stat_tile("Staff", stats.total - stats.admins, "user", "teal", href=url_for('admin', group='user') ~ '#people', hint="Show staff") }}
+    {% else %}
+      {{ ui.stat_tile("Total employees", stats.total, "users", href=url_for('search'), hint="Search the directory") }}
+      {{ ui.stat_tile("Admins", stats.admins, "shield", "rose", href=url_for('search'), hint="Find a colleague") }}
+      {{ ui.stat_tile("Staff", stats.total - stats.admins, "user", "teal", href=url_for('search'), hint="Find a colleague") }}
+    {% endif %}
+  </div>
+{% endblock %}
