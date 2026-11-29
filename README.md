@@ -5,8 +5,8 @@ Three local apps:
 | Folder | What it is | Port |
 |---|---|---|
 | `vulnerable_app/` | Login portal with five deliberate flaws (V1–V5) | 127.0.0.1:5000 |
-| `fixed_app/` | The same portal with all five flaws fixed | 127.0.0.1:5000 |
-| `pentest_tool/` | Dashboard that tests the portal and records evidence | 127.0.0.1:5001 |
+| `fixed_app/` | The same portal with all five flaws fixed | 127.0.0.1:5002 |
+| `pentest_tool/` | Dashboard that tests both portals and records evidence | 127.0.0.1:5001 |
 
 Everything runs on localhost only. All accounts and data are fictional.
 
@@ -29,29 +29,30 @@ python fixed_app/seed.py          # hashed passwords
 
 ## Run
 
-Run one portal at a time on port 5000, and the tool alongside it.
+All three run at the same time, each in its own terminal.
 
 ```powershell
-# Terminal 1 — before fix
+# Terminal 1 — vulnerable portal (before fix)   http://127.0.0.1:5000
 python vulnerable_app/seed.py
 python vulnerable_app/app.py
 
-# Terminal 2
-python pentest_tool/app.py        # open http://127.0.0.1:5001
-```
-
-To test the fix, stop the vulnerable portal (Ctrl + C), then:
-
-```powershell
+# Terminal 2 — fixed portal (after fix)          http://127.0.0.1:5002
 python fixed_app/seed.py
 python fixed_app/app.py
+
+# Terminal 3 — testing tool                      http://127.0.0.1:5001
+python pentest_tool/app.py
 ```
+
+In the tool, pick the portal with the **Vulnerable portal / Fixed portal** switch in the header, then use **Run All** or **Run Test** on a card. **Verify Both (Before → After)** runs every check on the vulnerable portal, then on the fixed one, and opens the report with the results side by side.
+
+Each portal uses its own session cookie (`vuln_session`, `fixed_session`), so one browser can stay logged into both.
 
 The footer of every portal page says `BUILD: VULNERABLE` or `BUILD: FIXED`; the tool reads it to label each run.
 
 ## Login credentials (dummy accounts)
 
-Created by `seed.py`, the same on both builds. Log in at http://127.0.0.1:5000/login.
+Created by `seed.py`, the same on both builds. Log in at http://127.0.0.1:5000/login (vulnerable) or http://127.0.0.1:5002/login (fixed).
 
 | ID | Username | Password | Role | Display name | Email |
 |---|---|---|---|---|---|
@@ -80,7 +81,7 @@ Full step-by-step test sheet: `docs/CREDENTIALS.md`.
 
 The fixed build also uses a random `SECRET_KEY`, turns off `DEBUG`, hashes stored passwords, and clears the session before every login.
 
-Try V5 in a browser: `http://127.0.0.1:5000/search?q=<script>alert('lab')</script>` shows an alert on the vulnerable build and plain text on the fixed one.
+Try V5 in a browser: `http://127.0.0.1:5000/search?q=<script>alert('lab')</script>` shows an alert on the vulnerable build; the same query on http://127.0.0.1:5002 shows plain text.
 
 ## Architecture
 
@@ -88,7 +89,7 @@ Try V5 in a browser: `http://127.0.0.1:5000/search?q=<script>alert('lab')</scrip
 - **Templates:** every page extends `base.html` (sidebar layout) and uses the macros in `_components.html` (card, alert, field, button, badge, table, avatar, stat_tile, person_card). The two builds' templates differ only in the V5 line of `search.html`.
 - **Login landing:** `app.py` `landing_page()` sends admins to /admin and everyone else to /dashboard. It is navigation only; /admin still runs `auth.can_access_admin()` on every request.
 - **Testing tool:**
-  - `client.py` — `LabClient`, the only way requests are sent. Target is fixed to `http://127.0.0.1:5000`, 3-second timeout, redirects followed by hand only while they stay on the target (max 3).
+  - `client.py` — `LabClient`, the only way requests are sent. It can only reach the two portals in `TARGETS` (`http://127.0.0.1:5000` vulnerable, `http://127.0.0.1:5002` fixed); the UI passes a key, never a URL. 3-second timeout, redirects followed by hand only while they stay on the chosen target (max 3).
   - `checks/` — one file per check, registered with `@check(...)`. Each check makes its own `LabClient`, uses at most 5 requests, and decides only from page markers. An HTTP 200, a timeout or a crash is never reported as a finding.
   - `store.py` — saves to `pentest_tool/results.json`, exports CSV/JSON.
   - To add a check: create `checks/my_check.py` with a `@check(...)` function and import it at the bottom of `checks/__init__.py`. Run All, export and the report pick it up. An optional CSRF check (`checks/optional_csrf.py`) is included but off by default.

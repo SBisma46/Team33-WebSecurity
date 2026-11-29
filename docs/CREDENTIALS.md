@@ -3,7 +3,7 @@
 All accounts are fictional and exist only in the local `users.db` that `seed.py` creates.
 If a login stops working, stop the portal, run its `seed.py` again, and restart it.
 
-## Application A: Lab Portal (http://127.0.0.1:5000)
+## Application A: Lab Portal (vulnerable http://127.0.0.1:5000, fixed http://127.0.0.1:5002)
 
 | Who | Username | Password | Role | What they can open |
 |---|---|---|---|---|
@@ -23,11 +23,11 @@ Profile IDs: 1 = alisha, 2 = alice, 3 = bob, 4 = bisma.
 5. Use the left sidebar for Dashboard, My profile, Search directory and Logout. Admins also see Admin console, Administrators, Staff and Contacts.
 6. On the Admin console, the Total / Admins / Staff tiles filter the people cards (`/admin?group=admin`, `?group=user`). The `group` value only changes what is shown; it never grants access.
 
-The **Quick login** page (http://127.0.0.1:5000/quick-login) takes the same usernames and passwords.
+The **Quick login** page (/quick-login on either port) takes the same usernames and passwords.
 
 ## Application B: Testing Tool (http://127.0.0.1:5001)
 
-No login. The console shows whether the portal is online and which build it is, plus the lab accounts table. Click **Run All Checks**, or **Run Test** on one card. The inputs come prefilled:
+No login. The console shows both portals (online or offline, and which build each footer reports), plus the lab accounts table. Choose **Vulnerable portal** or **Fixed portal** in the header, then click **Run All** or **Run Test** on one card. **Verify Both (Before → After)** runs everything on both portals and opens the report. The inputs come prefilled:
 
 | Check | Prefilled inputs |
 |---|---|

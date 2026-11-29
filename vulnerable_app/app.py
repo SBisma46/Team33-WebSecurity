@@ -10,6 +10,7 @@ from db import query_all, query_one
 
 app = Flask(__name__)
 app.secret_key = config.SECRET_KEY
+app.config["SESSION_COOKIE_NAME"] = config.SESSION_COOKIE
 
 
 @app.context_processor
